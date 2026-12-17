@@ -49,7 +49,7 @@ We built it as our final group project at
 - **Client:** React, TypeScript, React Query, Vite
 - **Server:** Node.js, Express, Knex, PostgreSQL (SQLite in development)
 - **Services:** Auth0 for sign-in, Cloudflare R2 for uploaded pictures and
-  music, Render for hosting
+  music, Vercel and Neon for hosting
 - **Testing:** Vitest and React Testing Library
 
 ## Team
@@ -119,27 +119,36 @@ hear music, or to change the API port.
 | `npm run typecheck`           | Check types                                  |
 | `npm run lint` / `format`     | ESLint / Prettier                            |
 | `npm run build`               | Type-check and build the client into `dist/` |
+| `npm run build:api`           | Bundle the API for Vercel into `build/`      |
 | `npm start`                   | Serve the built app and API in production    |
 | `npm run knex migrate:latest` | Apply database migrations                    |
 | `npm run knex seed:run`       | Reset the database to the sample sessions    |
 
-## Deploy to Render
+## Deploy to Vercel
 
-1. Create a **PostgreSQL** database on Render and copy its _Internal
-   Database URL_.
-2. Create a **Web Service** from this repo with:
-   - Build command:
-     `npm ci --include=dev && npm run build && npm run knex migrate:latest`
-   - Start command: `npm start`
-   - Environment: `NODE_ENV=production`, `DATABASE_URL=<the URL above>`,
-     and `VITE_BREAK_TRACK_URL` (the public R2 URL of the break music).
-     Vite builds the track URL into the client, so redeploy after
-     changing it. Focus music is made in the browser and needs no file.
+`vercel.json` holds the build settings. Vercel serves the built React app
+from `dist/`, and runs the Express API as one function (`api/index.js`) for
+every `/api/...` request. The build bundles the server into
+`build/server.js` with esbuild, and on production deploys it applies any
+new migrations.
 
-Uploaded pictures and music are kept in Cloudflare R2. Set the five `R2_`
-settings from `.env.example` on Render (no rebuild needed, only a restart).
-Without them, uploads answer 503 and everything else works. In development
-they go in `./uploads` instead.
+1. Import this repo into Vercel. It reads the settings from `vercel.json`.
+2. Add a **Neon** Postgres database from the project's **Storage** tab. It
+   sets `DATABASE_URL` for you.
+3. Add these **Environment Variables**:
+   - `NODEJS_HELPERS=0`, so Vercel leaves request bodies for Express to read
+   - the three `VITE_AUTH0_…` settings and `VITE_BREAK_TRACK_URL` (the
+     public R2 URL of the break music). Vite builds these into the client,
+     so redeploy after changing them. Focus music is made in the browser
+     and needs no file.
+   - the five `R2_` settings from `.env.example`
+4. Deploy, then add the Vercel URL to Auth0's _Allowed Callback URLs_,
+   _Allowed Logout URLs_ and _Allowed Web Origins_.
+
+Uploaded pictures and music are kept in Cloudflare R2. Without the `R2_`
+settings, uploads answer 503 and everything else works. In development
+they go in `./uploads` instead. Vercel refuses requests over 4.5 MB, so
+uploads are limited to 4 MB.
 
 Development and tests use SQLite (`server/db/dev.sqlite3` and an
 in-memory database). Production uses Postgres, so data survives
@@ -158,7 +167,7 @@ restarts.
 | POST   | `/api/v1/flows`         | `name`, `focus_minutes`, `break_minutes`, `theme`, `image_url?`, `audio_url?`                       | 201 with flow      |
 | PATCH  | `/api/v1/flows/:id`     | any of `name`, `focus_minutes`, `break_minutes`, `theme`, `image_url?`, `audio_url?`                | 204 or 404         |
 | DELETE | `/api/v1/flows/:id`     |                                                                                                     | 204 or 404         |
-| POST   | `/api/v1/uploads/:kind` | the file itself; kind is `picture` (JPEG, 5 MB) or `music` (MP3, M4A, WAV, 20 MB)                   | 201 with `{ url }` |
+| POST   | `/api/v1/uploads/:kind` | the file itself; kind is `picture` (JPEG, 4 MB) or `music` (MP3, M4A, WAV, 4 MB)                    | 201 with `{ url }` |
 | DELETE | `/api/v1/uploads`       | `url` of an upload no flow uses                                                                     | 204, 404 or 409    |
 
 Every session and flow route needs sign-in (401 without it), and only

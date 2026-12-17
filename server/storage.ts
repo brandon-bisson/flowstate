@@ -2,7 +2,7 @@
 //   keep the files people upload
 //     R2 settings present    -> in the Cloudflare R2 bucket
 //     none, not production   -> in ./uploads, served by our own API
-//     none, in production    -> refuse (Render wipes its disk on each deploy)
+//     none, in production    -> refuse (the host's disk does not keep files)
 //   each person has their own folder, named by a hash of their id so their
 //   Auth0 id never shows in a link, and every file gets a random name
 //

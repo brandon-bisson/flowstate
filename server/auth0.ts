@@ -6,7 +6,7 @@
 //   userIdOf -> read the signed-in user's id (Auth0's "sub", e.g. google-oauth2|123)
 //
 // The domain and audience are the same values the client uses, so .env (and
-// Render) only needs them once. They are not secret: they are in every token.
+// Vercel) only needs them once. They are not secret: they are in every token.
 
 import { auth } from 'express-oauth2-jwt-bearer'
 import type { Request } from 'express'

@@ -150,17 +150,19 @@ it's the full reference. The short version:
 ## Auth and deployment
 
 1. Guests get the basic timer. Insights and custom themes need login.
-2. Deployment is on Render, built from the deployment fork's `dev` with
-   Auto-Deploy. After an approved merge into team `dev`, the fork owner uses
-   Sync fork → Update branch to redeploy. Check the current setup before relying on this.
-3. Render build: `npm ci --include=dev && npm run build`. Start:
-   `npm run knex migrate:latest && npm start`.
-4. The Render service and its Postgres must be in the same region. Use the
-   internal database URL on Render.
+2. Deployment is moving from Render to Vercel (Brandon's account, one link
+   for the whole team). Check the current setup before relying on this.
+3. Vercel settings live in `vercel.json`. The build runs `npm run build`,
+   then `npm run build:api` (esbuild bundles the server into
+   `build/server.js`, because Node can't load our extensionless imports
+   unbundled), then migrations on production deploys only.
+4. The API is one function, `api/index.js`. Set `NODEJS_HELPERS=0` in
+   Vercel so its request helpers don't clash with Express's body parsing.
+   Vercel refuses requests over 4.5 MB, so uploads are capped at 4 MB.
 5. Knex may not load `.env` by itself. Confirm which database you're pointing
    at before running migrations.
 6. Before deploying auth: add the live URL to Auth0's callback, logout and web
-   origin settings, and set the three `VITE_AUTH0_…` variables in Render
+   origin settings, and set the three `VITE_AUTH0_…` variables in Vercel
    before the build.
 7. Break music is hosted in the R2 bucket `flowstate-media`.
    `VITE_BREAK_TRACK_URL` is baked in at build time, so changing it needs a
