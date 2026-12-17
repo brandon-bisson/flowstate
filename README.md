@@ -7,7 +7,7 @@
 <p align="center"><em>Room to focus. Room to breathe.</em></p>
 
 <p align="center">
-  <a href="https://flow-state-uo3k.onrender.com/"><strong>Try it live</strong></a>
+  <a href="https://flowstate-calm.vercel.app"><strong>Try it live</strong></a>
 </p>
 
 Flowstate is a calm focus timer. Pick a scene, start a focus session, and
