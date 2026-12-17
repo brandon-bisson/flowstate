@@ -9,7 +9,7 @@ import server from './server'
 const PORT = Number(process.env.PORT) || 3000
 
 // No host given, so Express listens on every network interface. Vercel
-// does not run this file: it uses the app from api/index.ts instead.
+// does not run this file: it uses the app from api/index.js instead.
 server.listen(PORT, () => {
   console.info(`Flowstate API listening on http://localhost:${PORT}`)
 })
