@@ -29,11 +29,14 @@ export default {
     connection: { filename: ':memory:' },
   },
 
-  // Render (or any host) provides DATABASE_URL for its Postgres database
+  // The host (Vercel, from its Neon database) provides DATABASE_URL.
+  // Vercel starts and stops copies of the server on its own, so keep no
+  // idle connections: the database closes them, and an idle connection
+  // stops a free Neon database from going to sleep.
   production: {
     ...shared,
     client: 'pg',
     connection: process.env.DATABASE_URL,
-    pool: { min: 2, max: 10 },
+    pool: { min: 0, max: 5, idleTimeoutMillis: 10000 },
   },
 }
