@@ -34,7 +34,7 @@ function problemWith(file: File, kind: UploadKind): string {
     return 'Please choose an MP3, M4A or WAV file.'
   }
   return file.size > MAX_UPLOAD_BYTES.music
-    ? 'That file is over 20 MB. Please choose a smaller one.'
+    ? 'That file is over 4 MB. Please choose a smaller one.'
     : ''
 }
 

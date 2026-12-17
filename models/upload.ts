@@ -8,9 +8,11 @@ export type UploadKind = (typeof UPLOAD_KINDS)[number]
 
 const MEGABYTE = 1024 * 1024
 
+// Vercel refuses any request bigger than 4.5 MB before our server sees it,
+// so stay under that and the person gets our friendly message instead
 export const MAX_UPLOAD_BYTES: Record<UploadKind, number> = {
-  picture: 5 * MEGABYTE,
-  music: 20 * MEGABYTE,
+  picture: 4 * MEGABYTE,
+  music: 4 * MEGABYTE,
 }
 
 export function isUploadKind(value: string): value is UploadKind {

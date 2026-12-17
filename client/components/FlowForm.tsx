@@ -105,7 +105,7 @@ function FlowForm({ flow, isSaving, error, onSave, onCancel }: Props) {
         />
       </div>
       <p className="media-note">
-        Music loops until your focus time ends: MP3, M4A or WAV, up to 20 MB.
+        Music loops until your focus time ends: MP3, M4A or WAV, up to 4 MB.
         Please use files you have the rights to.
       </p>
       <PresetPicker

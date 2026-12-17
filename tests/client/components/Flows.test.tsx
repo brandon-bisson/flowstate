@@ -246,10 +246,10 @@ describe('Flows', () => {
       'music that is too big',
       () => {
         const big = new File(['la'], 'big.mp3', { type: 'audio/mpeg' })
-        Object.defineProperty(big, 'size', { value: 21 * 1024 * 1024 })
+        Object.defineProperty(big, 'size', { value: 5 * 1024 * 1024 })
         return big
       },
-      /over 20 MB/,
+      /over 4 MB/,
     ],
     ['a file that is not music', () => new File(['a'], 'a.txt'), /MP3, M4A/],
   ])('refuses %s', async (_, makeFile, message) => {

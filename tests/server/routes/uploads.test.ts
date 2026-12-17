@@ -3,6 +3,7 @@ import { connect } from 'node:net'
 import type { AddressInfo } from 'node:net'
 import request from 'supertest'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { MAX_UPLOAD_BYTES } from '../../../models/upload'
 import { MAX_UPLOADS_PER_HOUR } from '../../../server/routes/uploads'
 import server from '../../../server/server'
 import { saveFile, StorageUnavailableError } from '../../../server/storage'
@@ -75,7 +76,10 @@ describe('POST /api/v1/uploads/:kind', () => {
   })
 
   it('returns 413 for a file that is too big', async () => {
-    const res = await upload('picture', Buffer.alloc(5 * 1024 * 1024 + 1))
+    const res = await upload(
+      'picture',
+      Buffer.alloc(MAX_UPLOAD_BYTES.picture + 1),
+    )
 
     expect(res.status).toBe(413)
     expect(saveFile).not.toHaveBeenCalled()
